@@ -12,7 +12,7 @@ class ProductController extends Controller
     public function index(): View
     {
         $products = Product::with('media')   // โหลดรูปพร้อมกัน กัน N+1
-            ->latest()                        // ใหม่สุดก่อน
+            ->orderBy('id')                        // ใหม่สุดก่อน
             ->paginate(10);                   // หน้าละ 10 แถว
 
         return view('products.index', compact('products'));
