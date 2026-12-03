@@ -7,7 +7,7 @@
         <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
             <div class="mb-6 text-left">
                 <h1 class="text-2xl font-bold text-slate-900">Welcome to</h1>
-                <p class="mt-1 text-sm text-slate-500">project CRUD</p>
+                <p class="mt-1 text-sm text-slate-500">CRUD project</p>
             </div>
 
             <form method="POST" action="{{ route('login.store') }}" class="space-y-5">

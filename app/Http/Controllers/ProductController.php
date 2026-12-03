@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreProductRequest;
+use App\Models\Product;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class ProductController extends Controller
+{
+    public function index(): View
+    {
+        $products = Product::with('media')   // โหลดรูปพร้อมกัน กัน N+1
+            ->latest()                        // ใหม่สุดก่อน
+            ->paginate(10);                   // หน้าละ 10 แถว
+
+        return view('products.index', compact('products'));
+    }
+
+    public function create(): View
+    {
+        return view('products.create');
+    }
+
+    public function store(StoreProductRequest $request): RedirectResponse
+    {
+        $product = Product::create([
+            'name' => $request->string('name')->toString(),
+            'price' => $request->input('price'),
+            'description' => $request->input('description'),
+            'sub_description' => $request->input('sub_description'),
+            'created_by' => $request->user()?->id,
+        ]);
+
+        if ($request->hasFile('image')) {
+            $product->addMediaFromRequest('image')->toMediaCollection('image');
+        }
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'เพิ่มสินค้าเรียบร้อยแล้ว');
+    }
+}
