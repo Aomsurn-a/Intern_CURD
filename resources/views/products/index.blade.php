@@ -10,6 +10,8 @@
         <h1 class="text-xl font-bold text-slate-900">Products</h1>
         @can('create products')
             <a href="{{ route('products.create') }}"
+               data-product-modal-link
+               data-product-modal-title="เพิ่มสินค้า"
                class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700">
                 + เพิ่มสินค้า
             </a>
@@ -32,6 +34,9 @@
                     <th class="w-32 px-4 py-3 text-right">ราคา</th>
                     <th class="w-1/4 px-4 py-3">รายละเอียด</th>
                     <th class="w-1/4 px-4 py-3">รายละเอียดย่อย</th>
+                    @can('edit products')
+                        <th class="w-24 px-4 py-3 text-center">จัดการ</th>
+                    @endcan
                 </tr>
             </thead>
 
@@ -58,10 +63,20 @@
                         </td>
                         <td class="px-4 py-3 text-slate-600 break-words">{{ $product->description }}</td>
                         <td class="px-4 py-3 text-slate-500 break-words">{{ $product->sub_description }}</td>
+                        @can('edit products')
+                            <td class="px-4 py-3 text-center">
+                                <a href="{{ route('products.edit', $product) }}"
+                                   data-product-modal-link
+                                   data-product-modal-title="แก้ไขสินค้า"
+                                   class="inline-flex rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100">
+                                    แก้ไข
+                                </a>
+                            </td>
+                        @endcan
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-4 py-8 text-center text-slate-500">ยังไม่มีสินค้า</td>
+                        <td colspan="@can('edit products') 7 @else 6 @endcan" class="px-4 py-8 text-center text-slate-500">ยังไม่มีสินค้า</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -69,6 +84,22 @@
     </div>
 
     <div class="mt-4">{{ $products->links() }}</div>
+
+    <dialog id="product-modal"
+            aria-labelledby="product-modal-title"
+            class="m-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-0 bg-white p-0 shadow-2xl backdrop:bg-slate-950/60">
+        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+            <h2 id="product-modal-title" class="text-lg font-bold text-slate-900"></h2>
+            <button type="button"
+                    data-product-modal-close
+                    aria-label="ปิดหน้าต่าง"
+                    class="rounded-lg px-2 py-1 text-xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                &times;
+            </button>
+        </div>
+        <p id="product-modal-status" class="hidden px-6 pt-4 text-sm text-red-600" role="alert"></p>
+        <div id="product-modal-content" class="p-6"></div>
+    </dialog>
 
 </div>
 @endsection

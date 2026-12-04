@@ -85,6 +85,7 @@
 
             <div class="flex items-center justify-end gap-3 pt-2">
                 <a href="{{ route('products.index') }}"
+                   data-product-modal-close
                    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                     ยกเลิก
                 </a>

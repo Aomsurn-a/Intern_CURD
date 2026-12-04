@@ -22,5 +22,15 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('can:create products')->group(function (): void {
         Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-    });
+        });
+
+    // เปิดหน้าแก้ไขสินค้า
+    Route::get('/products/{product}/edit', [ProductController::class, 'edit'])
+        ->middleware('can:edit products')
+        ->name('products.edit');
+
+    // บันทึกการแก้ไขสินค้า
+    Route::put('/products/{product}', [ProductController::class, 'update'])
+        ->middleware('can:edit products')
+        ->name('products.update');
 });

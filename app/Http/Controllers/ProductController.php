@@ -6,6 +6,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use App\Http\Requests\UpdateProductRequest;
 
 class ProductController extends Controller
 {
@@ -40,5 +41,29 @@ class ProductController extends Controller
         return redirect()
             ->route('products.index')
             ->with('success', 'เพิ่มสินค้าเรียบร้อยแล้ว');
+    }
+
+        public function edit(Product $product): View
+    {
+        return view('products.edit', compact('product'));
+    }
+
+    public function update(UpdateProductRequest $request, Product $product): RedirectResponse
+    {
+        $product->update([
+            'name' => $request->string('name')->toString(),
+            'price' => $request->input('price'),
+            'description' => $request->input('description'),
+            'sub_description' => $request->input('sub_description'),
+        ]);
+
+        if ($request->hasFile('image')) {
+            $product->clearMediaCollection('image');
+            $product->addMediaFromRequest('image')->toMediaCollection('image');
+        }
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'แก้ไขสินค้าเรียบร้อยแล้ว');
     }
 }
