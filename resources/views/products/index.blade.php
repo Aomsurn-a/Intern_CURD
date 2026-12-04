@@ -68,8 +68,10 @@
                                 <a href="{{ route('products.edit', $product) }}"
                                    data-product-modal-link
                                    data-product-modal-title="แก้ไขสินค้า"
-                                   class="inline-flex rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100">
-                                    แก้ไข
+                                   title="แก้ไขสินค้า"
+                                   aria-label="แก้ไขสินค้า {{ $product->name }}"
+                                   class="inline-flex items-center justify-center rounded-lg px-3 py-1 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-100">
+                                    <span class="icon-[andrsrxn--edit] text-lg" aria-hidden="true"></span>
                                 </a>
                             </td>
                         @endcan

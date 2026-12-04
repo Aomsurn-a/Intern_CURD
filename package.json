@@ -7,6 +7,9 @@
         "dev": "vite"
     },
     "devDependencies": {
+        "@iconify-json/andrsrxn": "^1.2.6",
+        "@iconify-json/mdi": "^1.2.3",
+        "@iconify/tailwind4": "^1.2.3",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",
