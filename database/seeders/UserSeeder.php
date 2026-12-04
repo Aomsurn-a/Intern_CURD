@@ -20,12 +20,13 @@ class UserSeeder extends Seeder
         $viewProducts = Permission::firstOrCreate(['name' => 'view products']);
         $createProducts = Permission::firstOrCreate(['name' => 'create products']);
         $editProducts = Permission::firstOrCreate(['name' => 'edit products']);
+        $deleteProducts = Permission::firstOrCreate(['name' => 'delete products']);
 
         $userRole = Role::firstOrCreate(['name' => 'user']);
         $userRole->syncPermissions([$viewProducts]);
 
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
-        $adminRole->syncPermissions([$viewProducts, $createProducts, $editProducts]);
+        $adminRole->syncPermissions([$viewProducts, $createProducts, $editProducts, $deleteProducts]);
 
         $users = [
             [

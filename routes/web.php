@@ -24,6 +24,10 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
         });
 
+    Route::post('/products/bulk-delete', [ProductController::class, 'bulkDelete'])
+        ->middleware('can:delete products')
+        ->name('products.bulk-delete');
+
     // เปิดหน้าแก้ไขสินค้า
     Route::get('/products/{product}/edit', [ProductController::class, 'edit'])
         ->middleware('can:edit products')

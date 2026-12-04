@@ -154,3 +154,60 @@ if (productModal instanceof HTMLDialogElement) {
         }
     });
 }
+
+const bulkDeleteForm = document.querySelector('#bulk-delete-form');
+const bulkDeleteConfirmation = document.querySelector('#bulk-delete-confirmation');
+
+if (bulkDeleteForm instanceof HTMLFormElement && bulkDeleteConfirmation instanceof HTMLDialogElement) {
+    const deleteButton = bulkDeleteForm.querySelector('[data-bulk-delete-button]');
+    const deleteCount = bulkDeleteForm.querySelector('[data-bulk-delete-count]');
+    const productCheckboxes = document.querySelectorAll('[data-product-delete-checkbox]');
+    const confirmationCount = bulkDeleteConfirmation.querySelector('[data-bulk-delete-confirmation-count]');
+    const cancelButton = bulkDeleteConfirmation.querySelector('[data-bulk-delete-cancel]');
+    const confirmButton = bulkDeleteConfirmation.querySelector('[data-bulk-delete-confirm]');
+    let deleteConfirmed = false;
+
+    const updateBulkDeleteButton = () => {
+        const selectedCount = document.querySelectorAll('[data-product-delete-checkbox]:checked').length;
+        deleteCount.textContent = selectedCount;
+        deleteButton.hidden = selectedCount === 0;
+    };
+
+    productCheckboxes.forEach((checkbox) => {
+        checkbox.addEventListener('change', updateBulkDeleteButton);
+    });
+
+    bulkDeleteForm.addEventListener('submit', (event) => {
+        const selectedCount = document.querySelectorAll('[data-product-delete-checkbox]:checked').length;
+
+        if (deleteConfirmed) {
+            deleteConfirmed = false;
+            return;
+        }
+
+        if (selectedCount === 0) {
+            event.preventDefault();
+            return;
+        }
+
+        event.preventDefault();
+        confirmationCount.textContent = selectedCount;
+        bulkDeleteConfirmation.showModal();
+    });
+
+    cancelButton.addEventListener('click', () => {
+        bulkDeleteConfirmation.close();
+    });
+
+    confirmButton.addEventListener('click', () => {
+        deleteConfirmed = true;
+        bulkDeleteConfirmation.close();
+        bulkDeleteForm.requestSubmit();
+    });
+
+    bulkDeleteConfirmation.addEventListener('click', (event) => {
+        if (event.target === bulkDeleteConfirmation) {
+            bulkDeleteConfirmation.close();
+        }
+    });
+}

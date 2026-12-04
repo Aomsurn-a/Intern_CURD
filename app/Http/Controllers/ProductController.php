@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BulkDeleteProductsRequest;
 use App\Http\Requests\StoreProductRequest;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
@@ -65,5 +66,14 @@ class ProductController extends Controller
         return redirect()
             ->route('products.index')
             ->with('success', 'แก้ไขสินค้าเรียบร้อยแล้ว');
+    }
+
+    public function bulkDelete(BulkDeleteProductsRequest $request): RedirectResponse
+    {
+        $deletedCount = Product::destroy($request->validated('products'));
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', "ลบสินค้า {$deletedCount} รายการเรียบร้อยแล้ว");
     }
 }

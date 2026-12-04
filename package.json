@@ -7,6 +7,7 @@
         "dev": "vite"
     },
     "devDependencies": {
+        "@iconify-json/akar-icons": "^1.2.7",
         "@iconify-json/andrsrxn": "^1.2.6",
         "@iconify-json/mdi": "^1.2.3",
         "@iconify/tailwind4": "^1.2.3",
