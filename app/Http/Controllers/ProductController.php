@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BulkDeleteProductsRequest;
 use App\Http\Requests\StoreProductRequest;
-use App\Models\Product;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 use App\Http\Requests\UpdateProductRequest;
+use App\Models\Product;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ProductController extends Controller
 {
@@ -20,12 +22,12 @@ class ProductController extends Controller
         return view('products.index', compact('products'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('products.create');
+        return view($request->ajax() ? 'products.partials.create-form' : 'products.create');
     }
 
-    public function store(StoreProductRequest $request): RedirectResponse
+    public function store(StoreProductRequest $request): RedirectResponse|JsonResponse
     {
         $product = Product::create([
             'name' => $request->string('name')->toString(),
@@ -39,17 +41,30 @@ class ProductController extends Controller
             $product->addMediaFromRequest('image')->toMediaCollection('image');
         }
 
+        $message = 'เพิ่มสินค้าเรียบร้อยแล้ว';
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', $message);
+
+            return response()->json(['message' => $message]);
+        }
+
         return redirect()
             ->route('products.index')
-            ->with('success', 'เพิ่มสินค้าเรียบร้อยแล้ว');
+            ->with('success', $message);
     }
 
-        public function edit(Product $product): View
+    public function edit(Request $request, Product $product): View
     {
-        return view('products.edit', compact('product'));
+        $product->loadMissing('media');
+
+        return view(
+            $request->ajax() ? 'products.partials.edit-form' : 'products.edit',
+            compact('product'),
+        );
     }
 
-    public function update(UpdateProductRequest $request, Product $product): RedirectResponse
+    public function update(UpdateProductRequest $request, Product $product): RedirectResponse|JsonResponse
     {
         $product->update([
             'name' => $request->string('name')->toString(),
@@ -63,14 +78,30 @@ class ProductController extends Controller
             $product->addMediaFromRequest('image')->toMediaCollection('image');
         }
 
+        $message = 'แก้ไขสินค้าเรียบร้อยแล้ว';
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', $message);
+
+            return response()->json(['message' => $message]);
+        }
+
         return redirect()
             ->route('products.index')
-            ->with('success', 'แก้ไขสินค้าเรียบร้อยแล้ว');
+            ->with('success', $message);
     }
 
     public function bulkDelete(BulkDeleteProductsRequest $request): RedirectResponse
     {
-        $deletedCount = Product::destroy($request->validated('products'));
+        $products = Product::whereKey($request->validated('products'))
+            ->get();
+        $deletedCount = 0;
+
+        foreach ($products as $product) {
+            if ($product->delete()) {
+                $deletedCount++;
+            }
+        }
 
         return redirect()
             ->route('products.index')

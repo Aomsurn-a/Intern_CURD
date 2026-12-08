@@ -14,8 +14,8 @@ class BulkDeleteProductsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'products' => ['required', 'array', 'min:1'],
-            'products.*' => ['required', 'integer', 'distinct', 'exists:products,id'],
+            'products' => ['required', 'array', 'min:1', 'exists:products,id'],
+            'products.*' => ['required', 'integer', 'distinct'],
         ];
     }
 }

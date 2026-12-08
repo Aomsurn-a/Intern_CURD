@@ -5,6 +5,7 @@ if (productModal instanceof HTMLDialogElement) {
     const modalContent = productModal.querySelector('#product-modal-content');
     const modalStatus = productModal.querySelector('#product-modal-status');
     let modalRequestId = 0;
+    const formCache = new Map();
 
     const showStatus = (message) => {
         modalStatus.textContent = message;
@@ -17,11 +18,23 @@ if (productModal instanceof HTMLDialogElement) {
     };
 
     const openProductModal = async (link) => {
+        if (link.getAttribute('aria-busy') === 'true') {
+            return;
+        }
+
         const requestId = ++modalRequestId;
         modalTitle.textContent = link.dataset.productModalTitle;
         modalContent.innerHTML = '<p class="text-sm text-slate-500" role="status">กำลังโหลด...</p>';
         clearStatus();
         productModal.showModal();
+
+        const cachedForm = formCache.get(link.href);
+        if (cachedForm) {
+            modalContent.innerHTML = cachedForm;
+            return;
+        }
+
+        link.setAttribute('aria-busy', 'true');
 
         try {
             const response = await fetch(link.href, {
@@ -37,13 +50,15 @@ if (productModal instanceof HTMLDialogElement) {
                 return;
             }
 
-            const form = page.querySelector('main form');
+            const form = page.querySelector('form') ?? page.querySelector('main form');
 
             if (!form) {
                 throw new Error('ไม่พบแบบฟอร์มสินค้า');
             }
 
-            modalContent.innerHTML = form.outerHTML;
+            const formHtml = form.outerHTML;
+            formCache.set(link.href, formHtml);
+            modalContent.innerHTML = formHtml;
         } catch (error) {
             if (requestId !== modalRequestId) {
                 return;
@@ -51,6 +66,8 @@ if (productModal instanceof HTMLDialogElement) {
 
             showStatus(error instanceof Error ? error.message : 'เกิดข้อผิดพลาดขณะโหลดแบบฟอร์ม');
             modalContent.replaceChildren();
+        } finally {
+            link.removeAttribute('aria-busy');
         }
     };
 
@@ -90,9 +107,13 @@ if (productModal instanceof HTMLDialogElement) {
         }
 
         event.preventDefault();
-        clearStatus();
-
         const form = event.target;
+        if (form.dataset.submitting === 'true') {
+            return;
+        }
+
+        form.dataset.submitting = 'true';
+        clearStatus();
         form.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
             field.removeAttribute('aria-invalid');
         });
@@ -143,10 +164,12 @@ if (productModal instanceof HTMLDialogElement) {
                 throw new Error(`บันทึกสินค้าไม่สำเร็จ (${response.status})`);
             }
 
+            await response.json();
             window.location.reload();
         } catch (error) {
             showStatus(error instanceof Error ? error.message : 'เกิดข้อผิดพลาดขณะบันทึกสินค้า');
         } finally {
+            delete form.dataset.submitting;
             if (submitButton?.isConnected) {
                 submitButton.disabled = false;
                 submitButton.textContent = submitLabel;
